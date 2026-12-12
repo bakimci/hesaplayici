@@ -57,7 +57,7 @@ h1{margin:0;font-size:clamp(34px,7vw,58px);line-height:1.08;font-weight:800}
 
   <h1>Firma Ödeme<br>Hesaplayıcı</h1>
 
-  <div class="version">Sürüm v1.0.1</div>
+  <div class="version" id="appVersion">Sürüm kontrol ediliyor…</div>
 
   <p class="description">
     Firma ödemelerini, KDV ve tevkifat hesaplamalarını
@@ -71,9 +71,9 @@ h1{margin:0;font-size:clamp(34px,7vw,58px);line-height:1.08;font-weight:800}
   </a>
 
   <div id="updateBox" class="update">
-    🔔 <b>Yeni sürüm hazır!</b><br>
+    🔔 <b>Güncel APK hazır!</b><br>
     Güncel sürüm: <b id="latestVersion">-</b><br>
-    Yeni APK'yı indirmek için yukarıdaki butona dokun.
+    APK'yı indirmek için yukarıdaki butona dokun.
   </div>
 
   <div id="status" class="status">Sürüm kontrol ediliyor…</div>
@@ -84,46 +84,40 @@ h1{margin:0;font-size:clamp(34px,7vw,58px);line-height:1.08;font-weight:800}
 
 <script>
 (function(){
-  var CURRENT_VERSION = "1.0.1";
+  // Bu sayfa sürüm numarasına SABİT olarak bağlı değildir.
+  // GitHub Releases üzerindeki "Latest Release" değerini otomatik gösterir.
   var API = "https://api.github.com/repos/bakimci/hesaplayici/releases/latest";
 
   function normalize(v){
     return String(v || "").trim().replace(/^v/i,"");
   }
 
-  function compare(a,b){
-    var aa=normalize(a).split(".").map(function(x){return parseInt(x,10)||0});
-    var bb=normalize(b).split(".").map(function(x){return parseInt(x,10)||0});
-    for(var i=0;i<3;i++){
-      if((aa[i]||0)>(bb[i]||0)) return 1;
-      if((aa[i]||0)<(bb[i]||0)) return -1;
-    }
-    return 0;
-  }
+  var status=document.getElementById("status");
+  var versionEl=document.getElementById("appVersion");
+  var box=document.getElementById("updateBox");
+  var latestEl=document.getElementById("latestVersion");
 
-  fetch(API,{headers:{Accept:"application/vnd.github+json"}})
+  fetch(API,{cache:"no-store",headers:{Accept:"application/vnd.github+json"}})
     .then(function(r){
       if(!r.ok) throw new Error("release");
       return r.json();
     })
     .then(function(data){
       var latest=normalize(data.tag_name);
-      var status=document.getElementById("status");
-      var box=document.getElementById("updateBox");
-      var latestEl=document.getElementById("latestVersion");
+      if(!latest) throw new Error("version");
 
-      if(latest && compare(latest,CURRENT_VERSION)>0){
-        latestEl.textContent="v"+latest;
-        box.classList.add("show");
-        status.textContent="Yeni sürüm kontrol edildi.";
-      }else{
-        status.textContent="✓ En güncel sürüm kullanılıyor.";
-      }
+      // Sayfadaki sürüm her zaman GitHub'daki Latest Release'ten gelir.
+      versionEl.textContent="Sürüm v"+latest;
+      latestEl.textContent="v"+latest;
+      box.classList.add("show");
+      status.textContent="✓ En güncel sürüm kullanılıyor.";
     })
     .catch(function(){
-      document.getElementById("status").textContent="Sürüm kontrolü şu anda yapılamadı.";
+      versionEl.textContent="Firma Ödeme Hesaplayıcı";
+      status.textContent="Sürüm bilgisi şu anda alınamadı.";
     });
 })();
 </script>
+
 </body>
 </html>
