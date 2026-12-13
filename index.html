@@ -14,10 +14,16 @@
   function apply(v){
     if(!v) return;
     v=String(v);
-    if(location.search.indexOf("v="+encodeURIComponent(v))!==-1) return;
-    var u=new URL(location.href);
-    u.searchParams.set("v",v);
-    location.replace(u.href);
+    var current=new URL(location.href);
+    var currentVersion=current.searchParams.get("v");
+    if(currentVersion===v){
+      setTimeout(function(){
+        history.replaceState(null,"",current.pathname+current.hash);
+      },0);
+      return;
+    }
+    current.searchParams.set("v",v);
+    location.replace(current.href);
   }
   fetch("./version.json?v="+encodeURIComponent(VERSION),{cache:"no-store"})
     .then(function(r){return r.ok?r.json():null;})
