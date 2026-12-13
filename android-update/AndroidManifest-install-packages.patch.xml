@@ -1,0 +1,2 @@
+<!-- AndroidManifest.xml — <manifest> altında, mevcut INTERNET/NETWORK izinlerinin yanına eklenir. -->
+<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
