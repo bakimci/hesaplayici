@@ -1,5 +1,5 @@
 {
-  "name": "Firma Ödeme Hesaplayıcı",
+  "name": "KDV Tevkifat Hesaplayıcı",
   "short_name": "Firma Ödeme",
   "description": "Firma ödeme, KDV ve tevkifat hesaplayıcı",
   "start_url": "./",
