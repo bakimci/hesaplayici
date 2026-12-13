@@ -1,9 +1,14 @@
-// AndroidAPI.kt içine, mevcut AndroidAPI sınıfının gövdesine eklenmesi gereken çekirdek bridge.
-// Tam güncellenmiş kaynak ZIP'i ayrıca hazırlanmıştır.
+// AndroidAPI.kt — mevcut importlara Uri ekleyin:
+// import android.net.Uri
+//
+// AndroidAPI sınıfının içine ekleyin:
+
+private var pendingApkInstallFile: File? = null
 
 @JavascriptInterface
 fun installApkFromUrl(url: String) {
     if (!gate.allows("installApkFromUrl")) return
+
     val source = url.trim()
     if (!source.startsWith("https://", ignoreCase = true)) {
         runOnUiThread {
@@ -15,6 +20,7 @@ fun installApkFromUrl(url: String) {
     Thread {
         var connection: java.net.HttpURLConnection? = null
         var tempFile: File? = null
+
         try {
             var currentUrl = source
             var redirects = 0
@@ -33,24 +39,33 @@ fun installApkFromUrl(url: String) {
                 connection!!.connect()
 
                 val code = connection!!.responseCode
+
                 if (code in 300..399) {
                     val location = connection!!.getHeaderField("Location")
                     connection!!.disconnect()
                     connection = null
-                    if (location.isNullOrBlank()) throw IOException("redirect_without_location")
+
+                    if (location.isNullOrBlank()) {
+                        throw IOException("redirect_without_location")
+                    }
+
                     currentUrl = java.net.URL(urlObj, location).toString()
                     if (!currentUrl.startsWith("https://", ignoreCase = true)) {
                         throw IOException("insecure_redirect")
                     }
+
                     redirects++
                     continue
                 }
 
-                if (code !in 200..299) throw IOException("http_$code")
+                if (code !in 200..299) {
+                    throw IOException("http_$code")
+                }
 
                 val updateDir = File(context.cacheDir, "apk_updates").apply { mkdirs() }
                 tempFile = File(updateDir, "Hesaplayici-update.apk.tmp")
                 val finalFile = File(updateDir, "Hesaplayici-update.apk")
+
                 if (tempFile!!.exists()) tempFile!!.delete()
                 if (finalFile.exists()) finalFile.delete()
 
@@ -58,15 +73,19 @@ fun installApkFromUrl(url: String) {
                     FileOutputStream(tempFile!!).use { output ->
                         val buffer = ByteArray(64 * 1024)
                         var total = 0L
+
                         while (true) {
                             val read = input.read(buffer)
                             if (read < 0) break
+
                             total += read
                             if (total > 200L * 1024L * 1024L) {
                                 throw IOException("apk_too_large")
                             }
+
                             output.write(buffer, 0, read)
                         }
+
                         output.fd.sync()
                     }
                 }
@@ -77,11 +96,13 @@ fun installApkFromUrl(url: String) {
                 if (!tempFile!!.renameTo(finalFile)) {
                     throw IOException("apk_finalize_failed")
                 }
+
                 tempFile = null
 
                 runOnUiThread {
                     launchDownloadedApkInstaller(finalFile)
                 }
+
                 return@Thread
             }
 
@@ -89,7 +110,9 @@ fun installApkFromUrl(url: String) {
         } catch (e: Exception) {
             try { tempFile?.delete() } catch (_: Exception) {}
             try { connection?.disconnect() } catch (_: Exception) {}
+
             Log.e(TAG, "installApkFromUrl failed", e)
+
             runOnUiThread {
                 Toast.makeText(
                     context,
@@ -110,6 +133,8 @@ private fun launchDownloadedApkInstaller(file: File) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
         !context.packageManager.canRequestPackageInstalls()
     ) {
+        pendingApkInstallFile = file
+
         startActivity(
             Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -118,6 +143,8 @@ private fun launchDownloadedApkInstaller(file: File) {
         )
         return
     }
+
+    pendingApkInstallFile = null
 
     val uri = FileProvider.getUriForFile(
         context,
@@ -132,4 +159,22 @@ private fun launchDownloadedApkInstaller(file: File) {
     }
 
     context.startActivity(intent)
+}
+
+fun onResumeApkInstall() {
+    val file = pendingApkInstallFile ?: return
+
+    if (!file.exists()) {
+        pendingApkInstallFile = null
+        return
+    }
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        !context.packageManager.canRequestPackageInstalls()
+    ) {
+        return
+    }
+
+    pendingApkInstallFile = null
+    launchDownloadedApkInstaller(file)
 }
