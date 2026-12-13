@@ -29,7 +29,17 @@
     .then(function(r){return r.ok?r.json():null;})
     .then(function(d){
       var v=d&&d.version;
-      if(v){localStorage.setItem(key,v);apply(v);}
+      var appVersion=d&&d.appVersion;
+      if(v){localStorage.setItem(key,v);}
+      if(appVersion){
+        var versionText=String(appVersion).replace(/^v/i,"");
+        document.documentElement.setAttribute("data-app-version",versionText);
+        var initialVersion=document.getElementById("appVersion");
+        var initialLatest=document.getElementById("latestVersion");
+        if(initialVersion) initialVersion.textContent="Sürüm v"+versionText;
+        if(initialLatest) initialLatest.textContent="v"+versionText;
+      }
+      if(v) apply(v);
     })
     .catch(function(){
       var v=localStorage.getItem(key);
@@ -57,10 +67,10 @@ h1{margin:0;font-size:clamp(30px,5vw,58px);line-height:1.05;font-weight:800}.ver
 <main class="card">
 <div class="logo"><img src="logo.png" alt="Firma Ödeme Hesaplayıcı logosu"></div>
 <h1>Firma Ödeme<br>Hesaplayıcı</h1>
-<div class="version" id="appVersion">Sürüm kontrol ediliyor…</div>
+<div class="version" id="appVersion">Sürüm v1.0.6</div>
 <p class="description">Firma ödemelerini, KDV ve tevkifat hesaplamalarını kolayca yapabileceğiniz Android uygulaması.</p>
 <a class="download" href="https://github.com/bakimci/hesaplayici/releases/latest/download/Hesaplayici.apk"><span class="download-icon">⬇️</span><span>APK’yı İndir</span></a><a class="online" href="./web/"><span class="download-icon">🌐</span><span>Online Kullan</span></a>
-<div id="updateBox" class="update">✓ <b>Güncel sürüm: <span id="latestVersion">-</span></b></div>
+<div id="updateBox" class="update">✓ <b>Güncel sürüm: <span id="latestVersion">v1.0.6</span></b></div>
 <div class="developer">Geliştirici: Ozan</div>
 </main>
 <script>
@@ -71,7 +81,11 @@ h1{margin:0;font-size:clamp(30px,5vw,58px);line-height:1.05;font-weight:800}.ver
   fetch(API,{cache:"no-store",headers:{Accept:"application/vnd.github+json"}})
     .then(function(r){if(!r.ok)throw new Error("release");return r.json();})
     .then(function(data){var latest=normalize(data.tag_name);if(!latest)throw new Error("version");versionEl.textContent="Sürüm v"+latest;latestEl.textContent="v"+latest;})
-    .catch(function(){versionEl.textContent="Firma Ödeme Hesaplayıcı";latestEl.textContent="bilinmiyor";});
+    .catch(function(){
+      var fallback=document.documentElement.getAttribute("data-app-version")||"1.0.6";
+      versionEl.textContent="Sürüm v"+fallback;
+      latestEl.textContent="v"+fallback;
+    });
 })();
 </script>
 <script>
