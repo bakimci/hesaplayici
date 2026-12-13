@@ -1,7 +1,7 @@
 {
   "name": "KDV Tevkifat Hesaplayıcı",
-  "short_name": "Firma Ödeme",
-  "description": "Firma ödeme, KDV ve tevkifat hesaplayıcı",
+  "short_name": "KDV Tevkifat",
+  "description": "KDV ve tevkifat hesaplamalarını kolayca yapabileceğiniz hesaplayıcı",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
