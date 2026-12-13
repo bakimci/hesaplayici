@@ -9,16 +9,26 @@
 <meta name="robots" content="noarchive">
 <script>
 (function(){
-  try {
-    var key="hesaplayici-page-version";
-    var v="2026-12-13-01";
-    if(localStorage.getItem(key)!==v){
-      localStorage.setItem(key,v);
-      var u=new URL(location.href);
-      u.searchParams.set("v",v);
-      history.replaceState(null,"",u.href);
-    }
-  }catch(e){}
+  var VERSION="2026-12-13-02";
+  var key="hesaplayici-version";
+  function apply(v){
+    if(!v) return;
+    v=String(v);
+    if(location.search.indexOf("v="+encodeURIComponent(v))!==-1) return;
+    var u=new URL(location.href);
+    u.searchParams.set("v",v);
+    location.replace(u.href);
+  }
+  fetch("./version.json?v="+encodeURIComponent(VERSION),{cache:"no-store"})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(d){
+      var v=d&&d.version;
+      if(v){localStorage.setItem(key,v);apply(v);}
+    })
+    .catch(function(){
+      var v=localStorage.getItem(key);
+      if(v) apply(v);
+    });
 })();
 </script>
 <title>Firma Ödeme Hesaplayıcı</title>
@@ -58,7 +68,7 @@ h1{margin:0;font-size:clamp(30px,5vw,58px);line-height:1.05;font-weight:800}.ver
 })();
 </script>
 <script>
-if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(function(){});}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js?v=2026121302",{updateViaCache:"none"}).catch(function(){});}
 </script>
 </body>
 </html>
