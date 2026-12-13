@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Firma Ödeme Hesaplayıcı V3.1</title>
+<title>KDV Tevkifat Hesaplayıcı V3.1</title>
 <style>
 :root{--bg:#f3f5f7;--card:#ffffff;--text:#14202b;--muted:#5d6b78;--accent:#0b6b4f;--accent-bg:#e1f3ea;--line:#dce2e7;--red:#c0392b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1519;--card:#18222a;--text:#eef2f5;--muted:#9aa9b5;--accent:#4fd1a1;--accent-bg:#14342a;--line:#2a3944;--red:#ff7b6b;color-scheme:dark}}
@@ -167,7 +167,7 @@ body.menu-open, body.modal-open{overflow:hidden;}
 </div>
 
 <main id="uygulama">
-<div class="head"><button id="menuBtn" class="menu-btn" type="button" aria-label="Menüyü aç">☰</button><h1>Firma Ödeme Hesaplayıcı</h1></div>
+<div class="head"><button id="menuBtn" class="menu-btn" type="button" aria-label="Menüyü aç">☰</button><h1>KDV Tevkifat Hesaplayıcı</h1></div>
 
 <div class="card">
   <label for="ana">Ana Para (TL)</label>
@@ -650,7 +650,7 @@ function yedekCoz(metin){
   try{
     var o=JSON.parse(metin);
     if(!o||typeof o!=='object')return {hata:'Yedek dosyasının biçimi geçersiz.'};
-    if(o.uygulama!=='firma-odeme-hesaplayici')return {hata:'Bu dosya Firma Ödeme Hesaplayıcı yedeği değil.'};
+    if(o.uygulama!=='firma-odeme-hesaplayici')return {hata:'Bu dosya KDV Tevkifat Hesaplayıcı yedeği değil.'};
     if(!Array.isArray(o.kayitlar))return {hata:'Yedek dosyasında kayıt listesi bulunamadı.'};
     var temiz=[],atlanan=0;
     o.kayitlar.forEach(function(r){
