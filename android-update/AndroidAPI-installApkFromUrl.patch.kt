@@ -108,12 +108,12 @@ private fun launchDownloadedApkInstaller(file: File) {
     }
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-        !packageManager.canRequestPackageInstalls()
+        !context.packageManager.canRequestPackageInstalls()
     ) {
         startActivity(
             Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                Uri.parse("package:$packageName")
+                Uri.parse("package:${context.packageName}")
             )
         )
         return
