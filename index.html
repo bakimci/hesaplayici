@@ -8,12 +8,12 @@
 <meta http-equiv="Expires" content="0">
 <meta name="robots" content="noarchive">
 <meta name="theme-color" content="#06152c">
-<link rel="icon" type="image/png" href="./logo.png?v=2026121304">
+<link rel="icon" type="image/png" href="./logo.png?v=2026121305">
 <link rel="apple-touch-icon" href="./logo.png?v=2026121304">
-<link rel="manifest" href="./manifest.json?v=2026121304">
+<link rel="manifest" href="./manifest.json?v=2026121305">
 <script>
 (function(){
-  var VERSION="2026-12-13-04";
+  var VERSION="2026-12-13-05";
   var key="hesaplayici-version";
   function apply(v){
     if(!v) return;
@@ -71,10 +71,10 @@ h1{margin:0;font-size:clamp(30px,5vw,58px);line-height:1.05;font-weight:800}.ver
 <main class="card">
 <div class="logo"><img src="logo.png" alt="KDV Tevkifat Hesaplayıcı logosu"></div>
 <h1>KDV Tevkifat<br>Hesaplayıcı</h1>
-<div class="version" id="appVersion">Sürüm v1.0.6</div>
+<div class="version" id="appVersion">Sürüm v1.0.7</div>
 <p class="description">KDV ve tevkifat hesaplamalarını kolayca yapabileceğiniz Android uygulaması.</p>
-<a class="download" href="https://github.com/bakimci/hesaplayici/releases/latest/download/Hesaplayici.apk"><span class="download-icon">⬇️</span><span>APK’yı İndir</span></a><a class="online" href="./web/"><span class="download-icon">🌐</span><span>Online Kullan</span></a>
-<div id="updateBox" class="update">✓ <b>Güncel sürüm: <span id="latestVersion">v1.0.6</span></b></div>
+<a class="download" href="https://github.com/bakimci/hesaplayici/releases/download/v1.0.7/KDV-Tevkifat-Hesaplayici.apk"><span class="download-icon">⬇️</span><span>APK’yı İndir</span></a><a class="online" href="./web/"><span class="download-icon">🌐</span><span>Online Kullan</span></a>
+<div id="updateBox" class="update">✓ <b>Güncel sürüm: <span id="latestVersion">v1.0.7</span></b></div>
 <div class="developer">Geliştirici: Ozan</div>
 </main>
 <script>
@@ -86,14 +86,14 @@ h1{margin:0;font-size:clamp(30px,5vw,58px);line-height:1.05;font-weight:800}.ver
     .then(function(r){if(!r.ok)throw new Error("release");return r.json();})
     .then(function(data){var latest=normalize(data.tag_name);if(!latest)throw new Error("version");versionEl.textContent="Sürüm v"+latest;latestEl.textContent="v"+latest;})
     .catch(function(){
-      var fallback=document.documentElement.getAttribute("data-app-version")||"1.0.6";
+      var fallback=document.documentElement.getAttribute("data-app-version")||"1.0.7";
       versionEl.textContent="Sürüm v"+fallback;
       latestEl.textContent="v"+fallback;
     });
 })();
 </script>
 <script>
-if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js?v=2026121304",{updateViaCache:"none"}).catch(function(){});}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js?v=2026121305",{updateViaCache:"none"}).catch(function(){});}
 </script>
 </body>
 </html>
