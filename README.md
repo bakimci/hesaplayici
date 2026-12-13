@@ -1,1 +1,1 @@
-# Firma Ödeme Hesaplayıcı
+# KDV Tevkifat Hesaplayıcı
