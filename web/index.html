@@ -119,52 +119,10 @@ body.menu-open, body.modal-open{overflow:hidden;}
 .backup-confirm-actions{display:flex;gap:10px;margin-top:12px}
 .backup-confirm-actions button{flex:1}
 
-/* ---- Uygulama güncelleme bildirimi ---- */
-.update-backdrop{
-  position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:5000;
-  display:flex;align-items:center;justify-content:center;padding:18px;
-}
-.update-modal{
-  width:min(100%,420px);background:var(--card);color:var(--text);
-  border:1px solid var(--line);border-radius:18px;padding:20px;
-  box-shadow:0 24px 70px rgba(0,0,0,.35);
-}
-.update-modal h2{font-size:21px;color:var(--text);margin:0 0 10px}
-.update-text{line-height:1.55;color:var(--muted);margin-bottom:16px}
-.update-version{
-  background:var(--bg);border-radius:12px;padding:11px 12px;margin-bottom:14px;
-  font-size:15px;line-height:1.6;
-}
-.update-version b{color:var(--text)}
-.update-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.update-actions button{margin:0}
-.update-actions .update-go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-:root[data-theme="dark"] .update-actions .update-go{color:#062018}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .update-actions .update-go{color:#062018}
-}
-.update-status{font-size:13px;color:var(--muted);margin-top:12px;min-height:18px}
 
 </style>
 </head>
 <body>
-
-<!-- Uygulama güncelleme penceresi -->
-<div id="updateLayer" class="update-backdrop" hidden>
-  <section class="update-modal" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
-    <h2 id="updateTitle">🔔 Yeni sürüm mevcut!</h2>
-    <div class="update-text">Uygulamanın daha yeni bir sürümü yayınlandı.</div>
-    <div class="update-version">
-      Mevcut sürüm: <b id="updateCurrent">v1.0.7</b><br>
-      Yeni sürüm: <b id="updateLatest">v1.0.7</b>
-    </div>
-    <div class="update-actions">
-      <button id="updateLater" type="button">Daha Sonra</button>
-      <button id="updateGo" class="update-go" type="button">Güncelle</button>
-    </div>
-    <div id="updateStatus" class="update-status"></div>
-  </section>
-</div>
 
 <main id="uygulama">
 <div class="head"><button id="menuBtn" class="menu-btn" type="button" aria-label="Menüyü aç">☰</button><h1>KDV Tevkifat Hesaplayıcı</h1></div>
@@ -827,84 +785,6 @@ render();onizle();
 })();
 
 
-// ---- Uygulama güncelleme kontrolü ----
-// GitHub Releases üzerindeki en son yayını kontrol eder.
-// Güncelleme bulunduğunda kullanıcıya bildirim gösterir ve APK'yı native Android kurulumuna verir.
-(function(){
-  var APP_VERSION='1.0.6';
-  var RELEASE_API='https://api.github.com/repos/bakimci/hesaplayici/releases/latest';
-  var APK_URL='';
-  var layer=$('updateLayer'), latestEl=$('updateLatest'), currentEl=$('updateCurrent');
-  var later=$('updateLater'), go=$('updateGo'), status=$('updateStatus');
-
-  function surumParcala(v){
-    v=String(v||'').trim().replace(/^v/i,'').split('-')[0];
-    var a=v.split('.').map(function(x){var n=parseInt(x,10);return isNaN(n)?0:n;});
-    while(a.length<3)a.push(0);
-    return a.slice(0,3);
-  }
-  function yeniMi(a,b){
-    a=surumParcala(a);b=surumParcala(b);
-    for(var i=0;i<3;i++){if(a[i]>b[i])return true;if(a[i]<b[i])return false;}
-    return false;
-  }
-  function guncelleAc(v){
-    currentEl.textContent='v'+APP_VERSION;
-    latestEl.textContent='v'+String(v).replace(/^v/i,'');
-    status.textContent='';
-    layer.hidden=false;
-    document.body.style.overflow='hidden';
-  }
-  function guncelleKapat(){
-    layer.hidden=true;
-    document.body.style.overflow='';
-  }
-  later.addEventListener('click',guncelleKapat);
-  go.addEventListener('click',function(){
-    if(!APK_URL){
-      status.textContent='Güncelleme adresi bulunamadı.';
-      return;
-    }
-    status.textContent='APK indiriliyor…';
-    try{
-      if(window.AndroidAPI && typeof AndroidAPI.installApkFromUrl==='function'){
-        AndroidAPI.installApkFromUrl(APK_URL);
-        return;
-      }
-    }catch(e){}
-    // Normal tarayıcıda native kurulum köprüsü yoksa APK indirme olarak devam et.
-    try{
-      var a=document.createElement('a');
-      a.href=APK_URL;
-      a.download='Hesaplayici.apk';
-      a.rel='noopener';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }catch(e){
-      window.location.href=APK_URL;
-    }
-  });
-  layer.addEventListener('click',function(e){if(e.target===layer)guncelleKapat();});
-
-  function kontrolEt(){
-    if(!navigator.onLine)return;
-    fetch(RELEASE_API,{cache:'no-store',headers:{'Accept':'application/vnd.github+json'}})
-      .then(function(r){if(!r.ok)throw new Error('release');return r.json();})
-      .then(function(d){
-        var tag=d&&d.tag_name;
-        if(!tag)return;
-        var assets=Array.isArray(d.assets)?d.assets:[];
-        var apk=assets.find(function(a){return a&&/\.apk$/i.test(a.name||'')&&a.browser_download_url;});
-        if(!apk)return;
-        APK_URL=apk.browser_download_url;
-        if(yeniMi(tag,APP_VERSION))guncelleAc(tag);
-      })
-      .catch(function(){/* İnternet/API yoksa uygulamanın normal çalışmasını engelleme. */});
-  }
-
-  setTimeout(kontrolEt,1200);
-})();
 
 </script>
 </body>
