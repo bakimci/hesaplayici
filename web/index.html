@@ -805,6 +805,13 @@ render();onizle();
 (function(){
   var surumEl=document.getElementById('uygulamaSurum');
   if(!surumEl)return;
+
+  // İnternet varken öğrenilen son sürümü cihazda sakla.
+  // Böylece internet sonradan kapalı olsa bile son bilinen sürüm gösterilir.
+  var YEREL_KEY='sonBilinenGitHubSurum';
+  var kayitli=localStorage.getItem(YEREL_KEY);
+  if(kayitli)surumEl.textContent=kayitli;
+
   var API='https://api.github.com/repos/bakimci/hesaplayici/releases/latest';
   fetch(API,{headers:{'Accept':'application/vnd.github+json'}})
     .then(function(r){if(!r.ok)throw new Error('GitHub sürüm bilgisi alınamadı');return r.json();})
@@ -813,9 +820,10 @@ render();onizle();
       if(v){
         if(v.charAt(0)!=='v')v='v'+v;
         surumEl.textContent=v;
+        try{localStorage.setItem(YEREL_KEY,v);}catch(e){}
       }
     })
-    .catch(function(){ /* GitHub erişilemezse mevcut yerel sürüm gösterilmeye devam eder. */ });
+    .catch(function(){ /* GitHub erişilemezse cihazdaki son bilinen sürüm gösterilir. */ });
 })();
 
 // ---- Mobil klavye, odak ve kaydırma (sadece dokunmatik cihaz/WebView; masaüstü etkilenmez) ----
