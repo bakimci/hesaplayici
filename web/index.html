@@ -46,7 +46,7 @@ details .row{margin-top:12px}
 .acts{display:flex;gap:6px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ok{color:var(--accent);font-size:13px;margin-top:8px}
-.panel{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.panel-layer{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:18px;box-sizing:border-box;background:rgba(0,0,0,.62);overflow:auto}.panel-dialog{width:min(100%,520px);margin:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.45);padding:16px;box-sizing:border-box}.panel-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}.panel-dialog-head h2{margin:0;font-size:20px}.panel-dialog-body{max-height:calc(100vh - 110px);overflow:auto}.panel{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .item.duz{border-left:3px solid var(--accent);padding-left:8px}
 .backup-title{font-size:20px;font-weight:700;margin-bottom:8px}.backup-info{font-size:14px;line-height:1.5;color:var(--muted)}
 .file-pick{display:flex;align-items:center;justify-content:center;width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;box-sizing:border-box;cursor:pointer;margin-top:12px}.file-name{font-size:13px;color:var(--muted);margin-top:8px;word-break:break-word}.backup-title + .backup-info + .ok{margin-top:10px}
@@ -220,6 +220,13 @@ body.menu-open, body.modal-open{overflow:hidden;}
     </div>
     <div id="kayitMsg" class="ok"></div>
   </aside>
+</div>
+
+<div id="panelLayer" class="panel-layer" hidden>
+  <div class="panel-dialog" role="dialog" aria-modal="true">
+    <div class="panel-dialog-head"><h2 id="panelTitle">Menü</h2><button id="panelClose" class="x" type="button" aria-label="Kapat">✕</button></div>
+    <div id="panelBody" class="panel-dialog-body"></div>
+  </div>
 </div>
 
 <!-- V3: history viewer. It never replaces the current working list. -->
@@ -447,12 +454,17 @@ function kayitlariYukle(){
 }
 function kayitlariYaz(){try{localStorage.setItem(KAYIT_KEY,JSON.stringify(K));return true;}catch(e){mesaj('Kayıt yapılamadı: cihaz hafızası kullanılamıyor.',true);return false;}}
 function panelAc(id,z){
-  var a=$(id).hidden;
-  var wrap=$('drawerPanels');
+  var a=$(id).hidden,wrap=$('drawerPanels'),panel=$(id);
   ['pKaydet','pKayit','pYedek','pAyar'].forEach(function(x){$(x).hidden=true;});
   wrap.hidden=false;
-  $(id).hidden=z?false:!a;
+  panel.hidden=z?false:!a;
   mesaj('');
+  if(panel.hidden)return;
+  var titles={pKaydet:'Kaydet / Güncelle',pKayit:'Kaydedilen Avanslar',pYedek:'Yedekle / Yedekten Yükle',pAyar:'Ayarlar'};
+  $('panelTitle').textContent=titles[id]||'Menü';
+  $('panelBody').appendChild(panel);
+  $('panelLayer').hidden=false;
+  document.documentElement.style.overflow='hidden';
 }
 function drawerAc(){var l=$('drawerLayer');l.hidden=false;document.body.classList.add('menu-open');document.documentElement.style.overflow='hidden';}
 function drawerKapat(){
@@ -460,8 +472,15 @@ function drawerKapat(){
   l.hidden=true;
   document.body.classList.remove('menu-open');
   $('drawerPanels').hidden=true;
+  var active=$('panelBody').firstElementChild;
+  if(active && active.id && ['pKaydet','pKayit','pYedek','pAyar'].indexOf(active.id)>-1){
+    $('drawerPanels').appendChild(active);
+    active.hidden=true;
+  }
+  $('panelLayer').hidden=true;
   if(!historyOpen)document.documentElement.style.overflow='';
 }
+
 var historyOpen=false,historyScrollY=0,bodyLock={};
 function bodyKilitle(){historyScrollY=window.scrollY||window.pageYOffset||0;bodyLock={position:document.body.style.position,top:document.body.style.top,width:document.body.style.width,overflow:document.body.style.overflow,htmlOverflow:document.documentElement.style.overflow};document.body.style.position='fixed';document.body.style.top=(-historyScrollY)+'px';document.body.style.width='100%';document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';document.body.classList.add('modal-open');}
 function bodyKilidiAc(){document.body.classList.remove('modal-open');document.body.style.position=bodyLock.position||'';document.body.style.top=bodyLock.top||'';document.body.style.width=bodyLock.width||'';document.body.style.overflow=bodyLock.overflow||'';document.documentElement.style.overflow=bodyLock.htmlOverflow||'';window.scrollTo(0,historyScrollY);}
@@ -620,7 +639,7 @@ $('kayitOlustur').onclick=function(){
   $('pKaydet').hidden=true;kayitListele();mesaj(guncellendi?'Kaydedildi: mevcut hesap güncellendi.':'Kaydedildi: yeni hesap oluşturuldu.');
 };
 $('kayitlarBtn').onclick=function(){gecmisKayitlarAc();};
-$('menuBtn').onclick=drawerAc; $('drawerClose').onclick=drawerKapat; $('drawerBackdrop').onclick=drawerKapat; $('ayarBtn').onclick=function(){panelAc('pAyar',true);}; $('historyClose').onclick=gecmisKapat; $('historyBackdrop').addEventListener('click',function(e){if(e.target===this)gecmisKapat();}); window.addEventListener('popstate',function(){if(historyOpen){historyOpen=false;$('historyLayer').hidden=true;bodyKilidiAc();}}); document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(historyOpen)gecmisKapat();else if(!$('drawerLayer').hidden)drawerKapat();}});
+$('menuBtn').onclick=drawerAc; $('panelClose').onclick=drawerKapat; $('panelLayer').addEventListener('click',function(e){if(e.target===this)drawerKapat();}); $('drawerClose').onclick=drawerKapat; $('drawerBackdrop').onclick=drawerKapat; $('ayarBtn').onclick=function(){panelAc('pAyar',true);}; $('historyClose').onclick=gecmisKapat; $('historyBackdrop').addEventListener('click',function(e){if(e.target===this)gecmisKapat();}); window.addEventListener('popstate',function(){if(historyOpen){historyOpen=false;$('historyLayer').hidden=true;bodyKilidiAc();}}); document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(historyOpen)gecmisKapat();else if(!$('drawerLayer').hidden)drawerKapat();}});
 
 // ---- Yedekleme (JSON dosyası; sunucu yok) ----
 function yedekTemizle(){
