@@ -454,12 +454,15 @@ function kayitlariYukle(){
 }
 function kayitlariYaz(){try{localStorage.setItem(KAYIT_KEY,JSON.stringify(K));return true;}catch(e){mesaj('Kayıt yapılamadı: cihaz hafızası kullanılamıyor.',true);return false;}}
 function panelAc(id,z){
-  var a=$(id).hidden,wrap=$('drawerPanels'),panel=$(id);
+  var wrap=$('drawerPanels'),panel=$(id);
+  if(!panel)return;
   ['pKaydet','pKayit','pYedek','pAyar'].forEach(function(x){$(x).hidden=true;});
+  // Menü arka planda açık kalmasın; seçilen içerik yalnızca ayrı pencerede görünsün.
+  $('drawerLayer').hidden=true;
+  document.body.classList.remove('menu-open');
   wrap.hidden=false;
-  panel.hidden=z?false:!a;
+  panel.hidden=false;
   mesaj('');
-  if(panel.hidden)return;
   var titles={pKaydet:'Kaydet / Güncelle',pKayit:'Kaydedilen Avanslar',pYedek:'Yedekle / Yedekten Yükle',pAyar:'Ayarlar'};
   $('panelTitle').textContent=titles[id]||'Menü';
   $('panelBody').appendChild(panel);
