@@ -454,33 +454,50 @@ function kayitlariYukle(){
 }
 function kayitlariYaz(){try{localStorage.setItem(KAYIT_KEY,JSON.stringify(K));return true;}catch(e){mesaj('Kayıt yapılamadı: cihaz hafızası kullanılamıyor.',true);return false;}}
 function panelAc(id,z){
-  var wrap=$('drawerPanels'),panel=$(id);
+  var panel=$(id);
   if(!panel)return;
-  ['pKaydet','pKayit','pYedek','pAyar'].forEach(function(x){$(x).hidden=true;});
-  // Menü arka planda açık kalmasın; seçilen içerik yalnızca ayrı pencerede görünsün.
+  var titles={pKaydet:'Kaydet / Güncelle',pKayit:'Kaydedilen Avanslar',pYedek:'Yedekle / Yedekten Yükle',pAyar:'Ayarlar'};
+  mesaj('');
+  $('panelTitle').textContent=titles[id]||'Menü';
+
+  // İçeriği doğrudan modal gövdesine taşı. Menü tamamen kapanır; böylece içerik
+  // menünün altına veya sayfanın altına kesinlikle yerleşmez.
   $('drawerLayer').hidden=true;
   document.body.classList.remove('menu-open');
-  wrap.hidden=false;
-  panel.hidden=false;
-  mesaj('');
-  var titles={pKaydet:'Kaydet / Güncelle',pKayit:'Kaydedilen Avanslar',pYedek:'Yedekle / Yedekten Yükle',pAyar:'Ayarlar'};
-  $('panelTitle').textContent=titles[id]||'Menü';
+
+  ['pKaydet','pKayit','pYedek','pAyar'].forEach(function(x){
+    if($(x)!==panel)$(x).hidden=true;
+  });
+
   $('panelBody').appendChild(panel);
+  panel.hidden=false;
   $('panelLayer').hidden=false;
+  document.body.classList.add('modal-open');
   document.documentElement.style.overflow='hidden';
 }
-function drawerAc(){var l=$('drawerLayer');l.hidden=false;document.body.classList.add('menu-open');document.documentElement.style.overflow='hidden';}
-function drawerKapat(){
+
+function drawerAc(){
   var l=$('drawerLayer');
-  l.hidden=true;
+  $('panelLayer').hidden=true;
+  l.hidden=false;
+  document.body.classList.add('menu-open');
+  document.body.classList.remove('modal-open');
+  document.documentElement.style.overflow='hidden';
+}
+
+function drawerKapat(){
+  $('drawerLayer').hidden=true;
   document.body.classList.remove('menu-open');
-  $('drawerPanels').hidden=true;
+  $('panelLayer').hidden=true;
+  document.body.classList.remove('modal-open');
+
   var active=$('panelBody').firstElementChild;
   if(active && active.id && ['pKaydet','pKayit','pYedek','pAyar'].indexOf(active.id)>-1){
     $('drawerPanels').appendChild(active);
     active.hidden=true;
   }
-  $('panelLayer').hidden=true;
+  $('drawerPanels').hidden=true;
+
   if(!historyOpen)document.documentElement.style.overflow='';
 }
 
