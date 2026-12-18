@@ -468,6 +468,58 @@ function bodyKilidiAc(){document.body.classList.remove('modal-open');document.bo
 function gecmisKapat(){if(!historyOpen)return;historyOpen=false;$('historyLayer').hidden=true;bodyKilidiAc();if(location.hash==='#gecmis')history.back();}
 function gecmisAc(r){if(!r)return;drawerKapat();var B=$('historyBody');B.textContent='';var o=r.sonuc||sonucOzeti(r.liste||[],r.ana);var title=document.createElement('div');title.className='sub';title.textContent=(r.ad||'Adsız Kayıt')+' · '+zamanYaz(r.zaman);B.appendChild(title);var sum=document.createElement('div');sum.className='history-summary';function kv(a,b){var d=document.createElement('div');d.className='kv';var x=document.createElement('span');x.textContent=a;var y=document.createElement('b');y.textContent=b;d.appendChild(x);d.appendChild(y);return d;}sum.appendChild(kv('Ana para',isNaN(sayiOku(r.ana))?'—':p(sayiOku(r.ana))+' TL'));sum.appendChild(kv('Firma sayısı',String(o.adet||0)));sum.appendChild(kv('Toplam damga pulu',p(o.toplamDamga||0)+' TL'));if((o.toplamTev||0)>0)sum.appendChild(kv('Toplam tevkifat',p(o.toplamTev)+' TL'));sum.appendChild(kv('Avans Artığı',o.avansArtigi==null?'—':p(o.avansArtigi)+' TL'));sum.appendChild(kv('Hesapta kalan',o.hesapKalan==null?'—':p(o.hesapKalan)+' TL'));B.appendChild(sum);(r.liste||[]).forEach(function(it,i){var d=document.createElement('div');d.className='history-firm';var n=document.createElement('div');n.className='name';n.textContent=(i+1)+'. '+(it.ad||'Firma')+(it.tevTutar>0?' (Tevkifatlı)':'');d.appendChild(n);var s1=document.createElement('div');s1.className='sub';s1.textContent='KDV dahil '+p(it.borc)+' · KDV hariç '+p(it.kdvHaric);d.appendChild(s1);var s2=document.createElement('div');s2.className='sub';s2.textContent='Damga pulu '+p(it.damga)+(it.tevTutar>0?' · Tevkifat '+p(it.tevTutar):'');d.appendChild(s2);var n1=document.createElement('div');n1.className='amount';n1.textContent='Firmaya yatırılacak: '+p(it.net)+' TL';d.appendChild(n1);B.appendChild(d);});var acts=document.createElement('div');acts.className='history-actions';var aktar=document.createElement('button');aktar.type='button';aktar.textContent='📥 Çalışmaya Aktar';aktar.onclick=function(){gecmisKapat();onayli(aktar,'📥 Çalışmaya Aktar','Mevcut listeyi değiştir',function(){kayitAc(r.id);},function(){return S.liste.length>0||String(S.ana).trim()!=='';});aktar.click();};var kap=document.createElement('button');kap.type='button';kap.textContent='Kapat';kap.onclick=gecmisKapat;acts.appendChild(aktar);acts.appendChild(kap);B.appendChild(acts);historyOpen=true;bodyKilitle();$('historyLayer').hidden=false;try{history.pushState({gecmis:true},'',location.pathname+'#gecmis');}catch(e){}$('historyClose').focus();}
 
+function gecmisKayitlarAc(){
+  drawerKapat();
+  var B=$('historyBody');
+  B.textContent='';
+  if(!K.length){
+    B.textContent='Henüz kayıt yok.';
+  }else{
+    K.forEach(function(r){
+      var d=document.createElement('div');
+      d.className='history-firm';
+      var title=document.createElement('div');
+      title.className='name';
+      title.textContent=r.ad||'Adsız Avans';
+      d.appendChild(title);
+      var tarih=new Date(r.zaman);
+      var sub=document.createElement('div');
+      sub.className='sub';
+      sub.textContent=(isNaN(tarih)?'':tarih.toLocaleDateString('tr-TR')+' · '+tarih.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}))+' · '+((r.liste||[]).length)+' firma';
+      d.appendChild(sub);
+      var o=r.sonuc||sonucOzeti(r.liste||[],r.ana);
+      var info=document.createElement('div');
+      info.className='amount';
+      info.textContent='Ana para: '+(isNaN(sayiOku(r.ana))?'—':p(sayiOku(r.ana))+' TL')+' · Hesapta kalan: '+(o.hesapKalan==null?'—':p(o.hesapKalan)+' TL');
+      d.appendChild(info);
+      var acts=document.createElement('div');
+      acts.className='history-actions';
+      var gor=document.createElement('button');
+      gor.type='button'; gor.textContent='👁️ Görüntüle';
+      gor.onclick=function(){gecmisAc(r);};
+      var aktar=document.createElement('button');
+      aktar.type='button'; aktar.textContent='📥 Aktar';
+      onayli(aktar,'📥 Aktar','Mevcut listeyi değiştir',function(){kayitAc(r.id);},function(){return S.liste.length>0||String(S.ana).trim()!=='';});
+      var sil=document.createElement('button');
+      sil.type='button'; sil.textContent='🗑️ Sil';
+      sil.onclick=function(){
+        onayli(sil,'🗑️ Sil','Silmek için tekrar bas',function(){
+          K=K.filter(function(x){return x.id!==r.id;});
+          if(aktifKayitId===r.id){aktifKayitId=null;aktifKaydiYaz();}
+          if(kayitlariYaz()){kayitListele();gecmisKayitlarAc();mesaj('Kayıt silindi.');}
+        },function(){return true;});
+        sil.click();
+      };
+      acts.appendChild(gor); acts.appendChild(aktar); acts.appendChild(sil);
+      d.appendChild(acts);
+      B.appendChild(d);
+    });
+  }
+  historyOpen=true;bodyKilitle();$('historyLayer').hidden=false;
+  try{history.pushState({gecmis:true},'',location.pathname+'#gecmis');}catch(e){}
+  $('historyClose').focus();
+}
+
 function onayli(b,ad,soru,islem,gerek){
   var t2;b.onclick=function(){
     if(gerek()&&b.textContent!==soru){b.textContent=soru;b.classList.add('danger');t2=setTimeout(function(){b.textContent=ad;b.classList.remove('danger');},6000);return;}
@@ -567,7 +619,7 @@ $('kayitOlustur').onclick=function(){
   }
   $('pKaydet').hidden=true;kayitListele();mesaj(guncellendi?'Kaydedildi: mevcut hesap güncellendi.':'Kaydedildi: yeni hesap oluşturuldu.');
 };
-$('kayitlarBtn').onclick=function(){drawerKapat();kayitListele();if(K.length){gecmisListeAc();}else{gecmisOpen=true;historyOpen=true;bodyKilitle();$('historyLayer').hidden=false;$('historyBody').textContent='Henüz kayıt yok.';try{history.pushState({gecmis:true},'',location.pathname+'#gecmis');}catch(e){}}};
+$('kayitlarBtn').onclick=function(){gecmisKayitlarAc();};
 $('menuBtn').onclick=drawerAc; $('drawerClose').onclick=drawerKapat; $('drawerBackdrop').onclick=drawerKapat; $('ayarBtn').onclick=function(){panelAc('pAyar',true);}; $('historyClose').onclick=gecmisKapat; $('historyBackdrop').addEventListener('click',function(e){if(e.target===this)gecmisKapat();}); window.addEventListener('popstate',function(){if(historyOpen){historyOpen=false;$('historyLayer').hidden=true;bodyKilidiAc();}}); document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(historyOpen)gecmisKapat();else if(!$('drawerLayer').hidden)drawerKapat();}});
 
 // ---- Yedekleme (JSON dosyası; sunucu yok) ----
