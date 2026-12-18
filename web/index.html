@@ -183,7 +183,7 @@ body.menu-open, body.modal-open{overflow:hidden;}
     <div class="menu-sep"></div>
     <div class="app-info" aria-label="Uygulama bilgileri">
       <div><b>Geliştirici:</b> Ozan</div>
-      <div><b>Sürüm:</b> v1.0.7</div>
+      <div><b>Sürüm:</b> <span id="uygulamaSurum">v1.0.7</span></div>
     </div>
     <div id="drawerPanels" hidden>
       <div id="pKaydet" class="panel" hidden>
@@ -799,6 +799,24 @@ $('temizle').addEventListener('click',function(){
 yukle();S.liste.forEach(idVer);kayitlariYukle();
 $('ana').value=S.ana;fmtYaz($('ana'),null);S.ana=$('ana').value;$('kdv').value=S.kdv;$('kat').value=S.kat;$('tevOran').value=S.tevOran;
 render();onizle();
+
+
+// ---- GitHub sürüm bilgisini otomatik göster ----
+(function(){
+  var surumEl=document.getElementById('uygulamaSurum');
+  if(!surumEl)return;
+  var API='https://api.github.com/repos/bakimci/hesaplayici/releases/latest';
+  fetch(API,{headers:{'Accept':'application/vnd.github+json'}})
+    .then(function(r){if(!r.ok)throw new Error('GitHub sürüm bilgisi alınamadı');return r.json();})
+    .then(function(data){
+      var v=String(data.tag_name||'').trim();
+      if(v){
+        if(v.charAt(0)!=='v')v='v'+v;
+        surumEl.textContent=v;
+      }
+    })
+    .catch(function(){ /* GitHub erişilemezse mevcut yerel sürüm gösterilmeye devam eder. */ });
+})();
 
 // ---- Mobil klavye, odak ve kaydırma (sadece dokunmatik cihaz/WebView; masaüstü etkilenmez) ----
 (function(){
