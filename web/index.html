@@ -567,7 +567,7 @@ $('kayitOlustur').onclick=function(){
   }
   $('pKaydet').hidden=true;kayitListele();mesaj(guncellendi?'Kaydedildi: mevcut hesap güncellendi.':'Kaydedildi: yeni hesap oluşturuldu.');
 };
-$('kayitlarBtn').onclick=function(){panelAc('pKayit');kayitListele();};
+$('kayitlarBtn').onclick=function(){drawerKapat();kayitListele();if(K.length){gecmisListeAc();}else{gecmisOpen=true;historyOpen=true;bodyKilitle();$('historyLayer').hidden=false;$('historyBody').textContent='Henüz kayıt yok.';try{history.pushState({gecmis:true},'',location.pathname+'#gecmis');}catch(e){}}};
 $('menuBtn').onclick=drawerAc; $('drawerClose').onclick=drawerKapat; $('drawerBackdrop').onclick=drawerKapat; $('ayarBtn').onclick=function(){panelAc('pAyar',true);}; $('historyClose').onclick=gecmisKapat; $('historyBackdrop').addEventListener('click',function(e){if(e.target===this)gecmisKapat();}); window.addEventListener('popstate',function(){if(historyOpen){historyOpen=false;$('historyLayer').hidden=true;bodyKilidiAc();}}); document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(historyOpen)gecmisKapat();else if(!$('drawerLayer').hidden)drawerKapat();}});
 
 // ---- Yedekleme (JSON dosyası; sunucu yok) ----
